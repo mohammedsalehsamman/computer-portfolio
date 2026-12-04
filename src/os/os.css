@@ -833,9 +833,16 @@
 .shot-phone img {
   border-radius: 6px;
 }
+/* app windows, chat screens and charts: as wide as a browser shot, at their own ratio */
 .shot-plain {
-  width: 180px;
+  flex: 1 1 280px;
   border: 1px solid var(--chrome-lo);
+  background: var(--chrome);
+}
+.shot-plain img {
+  width: auto;
+  max-height: 420px;
+  margin: 0 auto;
 }
 .flow {
   margin: 4px 0 6px;
