@@ -844,6 +844,36 @@
   max-height: 420px;
   margin: 0 auto;
 }
+.private-source {
+  align-self: center;
+  font-size: 13px;
+}
+.notice {
+  margin: 8px 0;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--title-a);
+  font-size: 13px;
+  color: var(--muted);
+}
+.film {
+  width: 100%;
+  max-width: 720px;
+  margin: 10px 0;
+  background: #000;
+}
+.film video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.measured {
+  margin: 2px 0 6px;
+  font-size: 13px;
+}
+.measured summary {
+  cursor: pointer;
+  color: var(--muted);
+}
 .flow {
   margin: 4px 0 6px;
   padding-inline-start: 22px;

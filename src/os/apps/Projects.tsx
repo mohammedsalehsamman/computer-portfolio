@@ -1,17 +1,10 @@
 import { useState } from "react";
-import type { L, Project } from "@/content/types";
 import { useT } from "@/i18n/locale";
 import { s } from "@/i18n/strings";
-import { clientSites, flagship, moreWork } from "@/lib/site";
+import { projectGroups as groups } from "@/lib/site";
 import { sfx } from "@/sound/sfx";
 import { Icon } from "../Icon";
 import { useWindows } from "../windowStore";
-
-const groups: { title: L; items: Project[] }[] = [
-  { title: s.groups.flagship, items: flagship },
-  { title: s.groups.client, items: clientSites },
-  { title: s.groups.more, items: moreWork },
-];
 
 export default function Projects() {
   const { t } = useT();

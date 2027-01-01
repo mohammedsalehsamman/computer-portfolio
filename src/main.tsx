@@ -1,3 +1,4 @@
+import { inject } from "@vercel/analytics";
 import { createRoot } from "react-dom/client";
 import "@fontsource/vt323/400.css";
 import "@fontsource/inter/400.css";
@@ -11,6 +12,8 @@ import "./styles/global.css";
 import "./os/os.css";
 import App from "./App";
 import { useLocale } from "./i18n/locale";
+
+if (__VERCEL__) inject();
 
 document.documentElement.lang = useLocale.getState().locale;
 

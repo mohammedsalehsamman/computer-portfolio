@@ -3,21 +3,21 @@
  * recruiters in a hurry. Everything is generated from src/content at build time:
  *   - Open Graph / Twitter / canonical / hreflang tags and a JSON-LD Person in index.html
  *   - /simple/ and /simple/ar/: fast, fully visible HTML versions of the portfolio
- *   - robots.txt and sitemap.xml
+ *   - robots.txt, sitemap.xml and llms.txt
  * Relative imports only: the Vite config bundler does not know the "@/" alias.
  */
 import type { Plugin } from "vite";
 import { experience } from "../src/content/experience";
 import { profile, skills } from "../src/content/profile";
 import { projects } from "../src/content/projects";
-import type { L, Locale } from "../src/content/types";
+import type { L, Link, Locale } from "../src/content/types";
 import { ui } from "../src/content/ui";
+import { isolateLatin } from "../src/i18n/bidi";
 
 const CV: Record<Locale, string> = {
   en: "/cv/Mohammed_Saleh_Samman_CV_Backend_Engineer.pdf",
   ar: "/cv/Mohammed_Saleh_Samman_CV_Backend_Engineer_AR.pdf",
 };
-const FLAGSHIP = ["belle-biens", "momentum-signal-system", "aspu-insight"];
 const PATHS: Record<Locale, string> = { en: "/simple/", ar: "/simple/ar/" };
 
 const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -26,6 +26,7 @@ const T = {
   title: { en: "Portfolio (simple version)", ar: "البورتفوليو (نسخة مبسطة)" },
   open3d: { en: "Open the interactive 3D version", ar: "افتح النسخة التفاعلية ثلاثية الأبعاد" },
   other: { en: "العربية", ar: "English" },
+  main: { en: "Full portfolio with case studies", ar: "المعرض الكامل مع دراسات الحالة" },
   projects: { en: "Projects", ar: "المشاريع" },
   experience: { en: "Experience", ar: "الخبرة العملية" },
   skills: { en: "Skills", ar: "المهارات" },
@@ -34,17 +35,17 @@ const T = {
   stack: { en: "Stack", ar: "التقنيات" },
 } satisfies Record<string, L>;
 
-const orderedProjects = () => [
-  ...FLAGSHIP.map((slug) => projects.find((p) => p.slug === slug)!).filter(Boolean),
-  ...projects.filter((p) => !FLAGSHIP.includes(p.slug)).sort((a, b) => (a.featured ?? 99) - (b.featured ?? 99)),
-];
+/** Vercel Web Analytics for the static pages. The app itself loads it in src/main.tsx. */
+const ANALYTICS = process.env.VERCEL
+  ? `<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script>\n<script defer src="/_vercel/insights/script.js"></script>\n`
+  : "";
 
 export function simplePage(locale: Locale, site: string) {
-  const t = (l: L) => esc(l[locale]);
+  const t = (l: L) => esc(locale === "ar" ? isolateLatin(l.ar) : l.en);
   const other: Locale = locale === "en" ? "ar" : "en";
   const desc = esc(`${profile.role[locale]} — ${ui.hero.intro[locale]}`);
-  const links = (list: { label: L; href: string }[] = []) =>
-    list.map((l) => `<a href="${esc(l.href)}" rel="noopener">${t(l.label)} ↗</a>`).join(" · ");
+  const links = (list: Link[] = []) =>
+    list.map((l) => `<a href="${esc(locale === "ar" ? (l.hrefAr ?? l.href) : l.href)}" rel="noopener">${t(l.label)} ↗</a>`).join(" · ");
 
   const exp = experience
     .map(
@@ -57,7 +58,7 @@ export function simplePage(locale: Locale, site: string) {
     )
     .join("\n");
 
-  const proj = orderedProjects()
+  const proj = projects
     .map((p) => {
       const plinks = [...(p.live ? [{ label: ui.clients.visit, href: p.live }] : []), ...(p.links ?? [])];
       return `<article>
@@ -67,7 +68,8 @@ export function simplePage(locale: Locale, site: string) {
   ${p.metrics.length ? `<p class="metrics">${p.metrics.map((m) => `<span><b>${esc(m.value)}</b> ${t(m.label)}</span>`).join("")}</p>` : ""}
   ${p.bullets.length ? `<ul>${p.bullets.map((b) => `<li>${t(b.text)}</li>`).join("")}</ul>` : ""}
   <p class="stack" dir="ltr"><span>${t(T.stack)}:</span> ${p.stack.map(esc).join(", ")}</p>
-  ${plinks.length ? `<p>${links(plinks)}</p>` : ""}
+  ${plinks.length || p.privateSource ? `<p>${links(plinks)}${p.privateSource ? `${plinks.length ? " · " : ""}${t(ui.work.privateSource)}` : ""}</p>` : ""}
+  ${p.notice ? `<p class="meta">${t(p.notice)}</p>` : ""}
 </article>`;
     })
     .join("\n");
@@ -114,7 +116,7 @@ export function simplePage(locale: Locale, site: string) {
   .stack span { font-weight: 600; }
   footer { margin-top: 48px; color: var(--muted); font-size: .85rem; }
 </style>
-</head>
+${ANALYTICS}</head>
 <body>
 <main>
 <header>
@@ -125,6 +127,7 @@ export function simplePage(locale: Locale, site: string) {
   <nav class="nav">
     <a class="cta" href="/">${t(T.open3d)}</a>
     <a href="${CV[locale]}">${t(T.cv)}</a>
+    <a href="${esc(profile.links.portfolio)}/${locale}">${t(T.main)}</a>
     <a href="${PATHS[other]}" hreflang="${other}" lang="${other}">${T.other[locale]}</a>
   </nav>
 </header>
@@ -172,18 +175,38 @@ export function personJsonLd(site: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": `${profile.links.portfolio}/#person`,
     name: profile.name.en,
     alternateName: profile.name.ar,
     jobTitle: profile.role.en,
-    url: site,
+    url: profile.links.portfolio,
     image: `${site}/og.png`,
     email: `mailto:${profile.email}`,
     address: { "@type": "PostalAddress", addressLocality: "Damascus", addressCountry: "SY" },
     alumniOf: { "@type": "CollegeOrUniversity", name: "Alsham Private University (ASPU)" },
     knowsLanguage: ["ar", "en"],
-    sameAs: [profile.links.github, profile.links.linkedin],
+    sameAs: [profile.links.github, profile.links.linkedin, site],
   };
 }
+
+/** A plain-text map for language models (llmstxt.org). */
+const llms = (site: string) => `# Samman OS: the portfolio of ${profile.name.en} as a computer
+
+> ${profile.role.en} in Damascus, Syria. This is an interactive version of ${profile.links.portfolio}: a 3D desk with a retro computer that runs a small desktop.
+
+- [Everything on one plain page](${site}${PATHS.en})
+- [The same page in Arabic](${site}${PATHS.ar})
+- [Main portfolio, with a page per project](${profile.links.portfolio})
+- [CV (PDF)](${site}${CV.en})
+
+## Projects
+
+${projects.map((p) => `- ${p.name.en}: ${p.tagline.en}.${p.live ? ` ${p.live}` : ""}`).join("\n")}
+
+## Contact
+
+${profile.email}
+`;
 
 const robots = (site: string) => `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`;
 const sitemap = (site: string) =>
@@ -198,6 +221,7 @@ export function seo(siteUrl: string): Plugin {
   const files: Record<string, () => { body: string; type: string }> = {
     "simple/index.html": () => ({ body: simplePage("en", site), type: "text/html" }),
     "simple/ar/index.html": () => ({ body: simplePage("ar", site), type: "text/html" }),
+    "llms.txt": () => ({ body: llms(site), type: "text/plain" }),
     "robots.txt": () => ({ body: robots(site), type: "text/plain" }),
     "sitemap.xml": () => ({ body: sitemap(site), type: "application/xml" }),
   };

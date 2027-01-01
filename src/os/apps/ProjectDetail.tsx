@@ -2,9 +2,9 @@ import type { ProjectImage } from "@/content/types";
 import { ui } from "@/content/ui";
 import { useT } from "@/i18n/locale";
 import { s } from "@/i18n/strings";
-import { caseStudyFor, projectBySlug } from "@/lib/site";
+import { caseStudyFor, imageSrc, localHref, projectBySlug } from "@/lib/site";
 
-function Shot({ img, alt }: { img: ProjectImage; alt: string }) {
+function Shot({ img, src, alt }: { img: ProjectImage; src: string; alt: string }) {
   if (img.frame === "browser")
     return (
       <figure className="shot shot-browser">
@@ -13,22 +13,23 @@ function Shot({ img, alt }: { img: ProjectImage; alt: string }) {
           <i />
           <i />
         </div>
-        <img src={img.src} alt={alt} loading="lazy" />
+        <img src={src} alt={alt} loading="lazy" />
       </figure>
     );
   return (
     <figure className={`shot shot-${img.frame}`}>
-      <img src={img.src} alt={alt} loading="lazy" />
+      <img src={src} alt={alt} loading="lazy" />
     </figure>
   );
 }
 
 export default function ProjectDetail({ param }: { param?: string }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const p = param ? projectBySlug(param) : undefined;
   if (!p) return <div className="doc">404</div>;
   const cs = caseStudyFor(p.slug);
   const links = [...(p.live ? [{ label: ui.clients.visit, href: p.live }] : []), ...(p.links ?? [])];
+  const measured = p.metrics.filter((m) => m.note);
 
   return (
     <article className="doc">
@@ -39,13 +40,21 @@ export default function ProjectDetail({ param }: { param?: string }) {
       <h1>{t(p.name)}</h1>
       <p className="lead">{t(p.tagline)}</p>
 
-      {links.length > 0 && (
+      {(links.length > 0 || p.privateSource) && (
         <div className="btn-row">
           {links.map((l) => (
-            <a key={l.href} className="btn" href={l.href} target="_blank" rel="noreferrer">
+            <a key={l.href} className="btn" href={localHref(l, locale)} target="_blank" rel="noreferrer">
               {t(l.label)} ↗
             </a>
           ))}
+          {p.privateSource && <span className="muted private-source">{t(ui.work.privateSource)}</span>}
+        </div>
+      )}
+      {p.notice && <p className="notice">{t(p.notice)}</p>}
+
+      {p.video && (
+        <div className="film bevel-in" style={{ aspectRatio: p.video.ratio }}>
+          <video src={p.video.src} poster={p.video.poster} aria-label={t(p.video.alt)} controls muted loop playsInline preload="none" />
         </div>
       )}
 
@@ -60,6 +69,18 @@ export default function ProjectDetail({ param }: { param?: string }) {
               </div>
             ))}
           </div>
+          {measured.length > 0 && (
+            <details className="measured">
+              <summary>{t(ui.work.measured)}</summary>
+              <ul className="bullets">
+                {measured.map((m, i) => (
+                  <li key={i}>
+                    <strong dir="ltr">{m.value}</strong> {t(m.note!)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </fieldset>
       )}
 
@@ -68,7 +89,7 @@ export default function ProjectDetail({ param }: { param?: string }) {
           <legend>{t(ui.work.gallery)}</legend>
           <div className="shots">
             {p.images.map((img) => (
-              <Shot key={img.src} img={img} alt={t(img.alt)} />
+              <Shot key={img.src} img={img} src={imageSrc(img, locale)} alt={t(img.alt)} />
             ))}
           </div>
         </fieldset>

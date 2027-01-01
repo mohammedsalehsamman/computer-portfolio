@@ -79,8 +79,6 @@ export const s = {
   items: { en: "items", ar: "عناصر" },
   groups: {
     flagship: { en: "Flagship", ar: "المشاريع الرئيسية" },
-    client: { en: "Client sites", ar: "مواقع لعملاء" },
-    more: { en: "More work", ar: "أعمال أخرى" },
   },
   highlights: { en: "Highlights", ar: "أبرز الأرقام" },
   whatIDid: { en: "What I did", ar: "ما أنجزته" },

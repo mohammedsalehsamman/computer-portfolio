@@ -15,7 +15,7 @@ pnpm build      # type-check, then build into dist/
 pnpm preview
 ```
 
-The portfolio content (profile, experience, projects, case studies, interface text) lives in `src/content/`. It was copied from portfolio-v2. Edit it there, and both the OS and the plain HTML pages update.
+The portfolio content (profile, experience, projects, case studies, interface text) lives in `src/content/`. It comes from portfolio-v2, which is the source: edit it there, then run `node scripts/sync-to-os.mjs` in portfolio-v2. It copies the content, the project media and the CV files here.
 
 ## Deploy on Vercel
 
@@ -27,7 +27,7 @@ The portfolio content (profile, experience, projects, case studies, interface te
 | `RESEND_API_KEY` | yes, for the Mail app | API key from <https://resend.com> |
 | `CONTACT_TO` | recommended | Inbox that receives messages. While you use the default sender (`onboarding@resend.dev`), Resend only delivers to **the email address of your Resend account**, so put that address here. |
 | `CONTACT_FROM` | optional | Sender address, for example `Portfolio <hello@your-domain.com>`. You can use your own address once your domain is verified in Resend. |
-| `VITE_SITE_URL` | recommended | Final public URL, for example `https://samman.dev`. It is used for the canonical link, Open Graph tags, `sitemap.xml` and `robots.txt`. Without it, the build falls back to `profile.links.portfolio`. |
+| `VITE_SITE_URL` | optional | Public URL, used for the canonical link, Open Graph tags, `sitemap.xml` and `robots.txt`. The default is `https://os.mohammedsamman.com`. |
 
 3. Redeploy after you change `VITE_SITE_URL`, because it is baked in at build time.
 
@@ -46,7 +46,9 @@ The `seo` plugin in `scripts/seo.ts` generates these at build time from `src/con
 
 - Open Graph and Twitter tags, a canonical link and a JSON-LD `Person` block in `index.html`.
 - `/simple/` and `/simple/ar/`: fast, fully readable HTML versions of the portfolio, for search engines and busy recruiters.
-- `robots.txt` and `sitemap.xml`.
+- `robots.txt`, `sitemap.xml` and `llms.txt`.
+
+Vercel Web Analytics is loaded only in builds made on Vercel. Turn it on once under **Analytics** in the Vercel project.
 
 `public/og.png` is the 1200×630 image shown when the link is shared.
 

@@ -1,6 +1,8 @@
 import { caseStudies } from "@/content/case-studies";
 import { projects } from "@/content/projects";
-import type { Locale, Project } from "@/content/types";
+import { categories, type L, type Link, type Locale, type Project, type ProjectImage } from "@/content/types";
+import { ui } from "@/content/ui";
+import { s } from "@/i18n/strings";
 
 /**
  * Show the "Simple version" buttons (room HUD + Start menu)? Hidden for now.
@@ -19,13 +21,17 @@ export const cvFiles = {
 
 export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
 
-const flagshipSlugs = ["belle-biens", "momentum-signal-system", "aspu-insight"];
-export const flagship: Project[] = flagshipSlugs
-  .map((slug) => projectBySlug(slug))
-  .filter((p): p is Project => !!p);
-export const clientSites = projects.filter((p) => p.client);
-export const moreWork = projects
-  .filter((p) => !p.client && !flagshipSlugs.includes(p.slug))
-  .sort((a, b) => (a.featured ?? 99) - (b.featured ?? 99));
+/** Folders of the Projects app: the flagships, then the others by their main category. The order inside is the one in projects.ts. */
+export const projectGroups: { title: L; items: Project[] }[] = [
+  { title: s.groups.flagship, items: projects.filter((p) => p.flagship) },
+  ...categories.map((c) => ({ title: ui.categories[c], items: projects.filter((p) => !p.flagship && p.categories[0] === c) })),
+].filter((g) => g.items.length > 0);
+
+/** Pages of MSS Hub exist once per language: an Arabic visitor gets the Arabic one. */
+export const localHref = (link: Pick<Link, "href" | "hrefAr">, locale: Locale) =>
+  locale === "ar" ? (link.hrefAr ?? link.href.replace(/^(https:\/\/mss\.[^/]+)\/en(?=\/|$)/, "$1/ar")) : link.href;
+
+/** Some screens exist in both languages. */
+export const imageSrc = (img: ProjectImage, locale: Locale) => (locale === "ar" && img.srcAr) || img.src;
 
 export const caseStudyFor = (slug: string) => caseStudies[slug];

@@ -12,7 +12,7 @@
  */
 import { Resend } from "resend";
 
-const DEFAULT_TO = "mohammedsalehsamman@gmail.com";
+const DEFAULT_TO = "contact@mohammedsamman.com";
 const DEFAULT_FROM = "Samman OS <onboarding@resend.dev>";
 const MAX_BODY = 10_000;
 const MIN_FILL_MS = 3_000;

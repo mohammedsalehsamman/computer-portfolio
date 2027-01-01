@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { L, Locale } from "@/content/types";
+import { isolateLatin } from "./bidi";
 
 const KEY = "mss-locale";
 
@@ -38,6 +39,6 @@ export const useLocale = create<LocaleState>((set, get) => ({
 export function useT() {
   const locale = useLocale((st) => st.locale);
   const dir: "rtl" | "ltr" = locale === "ar" ? "rtl" : "ltr";
-  const t = (l: L) => l[locale];
+  const t = (l: L) => (locale === "ar" ? isolateLatin(l.ar) : l.en);
   return { locale, dir, t };
 }
