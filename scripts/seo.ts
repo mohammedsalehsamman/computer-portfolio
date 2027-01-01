@@ -179,7 +179,7 @@ export function personJsonLd(site: string) {
     "@type": "Person",
     "@id": `${profile.links.portfolio}/#person`,
     name: profile.name.en,
-    alternateName: profile.name.ar,
+    alternateName: profile.aliases,
     jobTitle: profile.role.en,
     url: profile.links.portfolio,
     image: `${site}/og.png`,
@@ -227,7 +227,7 @@ export function seo(siteUrl: string): Plugin {
     "robots.txt": () => ({ body: robots(site), type: "text/plain" }),
     "sitemap.xml": () => ({ body: sitemap(site), type: "application/xml" }),
   };
-  const title = `${profile.name.en} — ${profile.role.en}`;
+  const title = `Samman OS — the portfolio of ${profile.shortName.en} as a computer`;
   const description = `${profile.role.en} in Damascus. ${ui.hero.intro.en}`;
 
   return {
