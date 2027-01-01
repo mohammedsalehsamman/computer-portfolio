@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "mss-portfolio-computer.vercel.app" }],
+      "destination": "https://os.mohammedsamman.com/:path*",
+      "permanent": true
+    }
+  ]
+}
