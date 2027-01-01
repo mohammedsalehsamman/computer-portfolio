@@ -93,6 +93,7 @@ export function simplePage(locale: Locale, site: string) {
 <meta property="og:image" content="${site}/og.png" />
 <meta property="og:url" content="${site}${PATHS[locale]}" />
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
 <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <style>
