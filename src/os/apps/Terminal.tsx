@@ -70,7 +70,7 @@ export default function Terminal() {
       case "skills":
         return out(...skills.map((g) => `${t(g.title)}: ${g.items.join(", ")}`));
       case "contact":
-        return out(`email     ${profile.email}`, `phone     ${profile.phone}`, `github    ${profile.links.github}`);
+        return out(`email     ${profile.email}`, `phone     ${profile.phone}`, `github    ${profile.links.github}`, `instagram ${profile.links.instagram}`);
       case "resume":
       case "cv":
         open("resume");

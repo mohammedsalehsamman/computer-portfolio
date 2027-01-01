@@ -24,6 +24,7 @@ export default function Contact() {
     { icon: "contact", label: t(s.email), value: profile.email, href: `mailto:${profile.email}` },
     { icon: "phone", label: t(s.phone), value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, "")}` },
     { icon: "github", label: "GitHub", value: profile.links.github.replace("https://", ""), href: profile.links.github },
+    { icon: "instagram", label: "Instagram", value: `@${profile.handle}`, href: profile.links.instagram },
   ];
 
   return (

@@ -20,6 +20,7 @@ export type IconName =
   | "logo"
   | "github"
   | "linkedin"
+  | "instagram"
   | "link"
   | "phone";
 
@@ -205,6 +206,15 @@ function Paths({ name }: { name: IconName }) {
           d="M16 3a13 13 0 0 0-4.1 25.3c.6.1.9-.3.9-.6v-2.3c-3.6.8-4.4-1.7-4.4-1.7-.6-1.5-1.4-1.9-1.4-1.9-1.2-.8.1-.8.1-.8 1.3.1 2 1.3 2 1.3 1.2 2 3.1 1.4 3.8 1.1.1-.8.5-1.4.8-1.7-2.9-.3-5.9-1.4-5.9-6.4 0-1.4.5-2.6 1.3-3.5-.1-.3-.6-1.6.1-3.4 0 0 1.1-.3 3.6 1.3a12.4 12.4 0 0 1 6.5 0c2.5-1.7 3.6-1.3 3.6-1.3.7 1.8.3 3.1.1 3.4.8.9 1.3 2.1 1.3 3.5 0 5-3 6.1-5.9 6.4.5.4.9 1.2.9 2.4v3.6c0 .3.2.7.9.6A13 13 0 0 0 16 3z"
           fill={O}
         />
+      );
+    case "instagram":
+      return (
+        <>
+          <rect x="3" y="3" width="26" height="26" rx="7" fill="#c13584" stroke={O} strokeWidth="1.5" />
+          <rect x="8" y="8" width="16" height="16" rx="5" fill="none" stroke="#fff" strokeWidth="2" />
+          <circle cx="16" cy="16" r="4" fill="none" stroke="#fff" strokeWidth="2" />
+          <circle cx="20.6" cy="11.4" r="1.2" fill="#fff" />
+        </>
       );
     case "linkedin":
       return (

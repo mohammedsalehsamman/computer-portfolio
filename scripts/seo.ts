@@ -162,7 +162,8 @@ ${ANALYTICS}</head>
   <p dir="ltr" style="text-align:start">
     <a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a> ·
     <a href="tel:${esc(profile.phone.replace(/\s/g, ""))}">${esc(profile.phone)}</a> ·
-    <a href="${esc(profile.links.github)}" rel="me noopener">GitHub</a>
+    <a href="${esc(profile.links.github)}" rel="me noopener">GitHub</a> ·
+    <a href="${esc(profile.links.instagram)}" rel="me noopener">Instagram @${esc(profile.handle)}</a>
   </p>
 </section>
 
@@ -178,7 +179,7 @@ export function personJsonLd(site: string) {
     "@type": "Person",
     "@id": `${profile.links.portfolio}/#person`,
     name: profile.name.en,
-    alternateName: profile.aliases,
+    alternateName: [...profile.aliases, profile.handle],
     jobTitle: profile.role.en,
     url: profile.links.portfolio,
     image: `${site}/og.png`,
@@ -186,7 +187,7 @@ export function personJsonLd(site: string) {
     address: { "@type": "PostalAddress", addressLocality: "Damascus", addressCountry: "SY" },
     alumniOf: { "@type": "CollegeOrUniversity", name: "Alsham Private University (ASPU)" },
     knowsLanguage: ["ar", "en"],
-    sameAs: [profile.links.github, site],
+    sameAs: [profile.links.github, profile.links.instagram, site],
   };
 }
 
