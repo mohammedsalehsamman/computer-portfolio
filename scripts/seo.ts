@@ -92,7 +92,9 @@ export function simplePage(locale: Locale, site: string) {
 <meta property="og:description" content="${desc}" />
 <meta property="og:image" content="${site}/og.png" />
 <meta property="og:url" content="${site}${PATHS[locale]}" />
-<link rel="icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <style>
   :root { --ink:#1d1b18; --muted:#6d675a; --accent:#e0783f; --plum:#4a2f78; --paper:#fbf8f1; --line:#d9d3c3; }
   * { box-sizing: border-box; }
